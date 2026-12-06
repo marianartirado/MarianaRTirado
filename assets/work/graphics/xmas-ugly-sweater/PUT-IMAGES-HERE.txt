@@ -1,0 +1,8 @@
+Project: Xmas ugly sweater  (Graphics, 2021)
+
+Add your images in this folder:
+  cover.jpg   -> card + first image of the project sheet
+  1.jpg, 2.jpg, 3.jpg ... -> the rest of the gallery (up to 8)
+(.png and .webp also work)
+
+You can delete this text file once the images are in.
