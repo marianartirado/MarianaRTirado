@@ -8,7 +8,7 @@
 <meta name="description" content="Portfolio of Mariana Ramirez T. – graphic, UX/UI, branding, video editing, illustration, web and editorial design.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
 <style>
   /* ---------- Layout system ----------
      Everything is sized in --u, so the whole composition scales
@@ -37,6 +37,8 @@
   }
 
   * { box-sizing: border-box; }
+  body { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+  button, input, textarea, select { font-family: inherit; }
   html, body { margin: 0; }
   body {
     background: var(--cream);
@@ -74,6 +76,19 @@
   /* ---------- "designer" letters (floating, already 3D in the png) ---------- */
   .title-designer { --x: var(--ds-x); --y: var(--ds-y); --w: var(--ds-w); z-index: 1; }
 
+  /* ---------- Floating letters (every title is built from separate letters that bob like the project buttons) ---------- */
+  .ltrs { position: relative; aspect-ratio: var(--W) / var(--H); pointer-events: none; user-select: none; --bobu: var(--u, 1px); }
+  .ltrs:not(.abs) { width: 100%; }
+  .pf .ltrs { --bobu: var(--pk); }
+  .cv .ltrs { --bobu: var(--c); }
+  .ltr { position: absolute; left: calc(var(--cx) * 1%); top: calc(var(--cy) * 1%); width: calc(var(--w) * 1%);
+         transform: translate(-50%, -50%) rotate(calc(var(--r) * 1deg)); }
+  .ltr img { display: block; width: 100%; height: auto; pointer-events: none;
+             filter: drop-shadow(0 calc(var(--bobu) * 8) calc(var(--bobu) * 12) rgba(150,50,130,.2));
+             animation: ltrbob var(--dur, 5.5s) ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes ltrbob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(calc(var(--bobu) * -10 * var(--amp, 1))) rotate(1.3deg); } }
+  @media (prefers-reduced-motion: reduce) { .ltr img { animation: none; } }
+
   /* ---------- Hanging ID ---------- */
   .id {
     --x: var(--id-x); --y: var(--id-y); --w: var(--id-w);
@@ -97,15 +112,8 @@
     .cv { --c: calc(100vw / 1000); --pw: 860; --ph: 1480; --stage-h: 1700; --pad: 64; --fs: 33;
           height: calc(var(--c) * 1860); }
   }
-  .cv-title {
-    position: absolute; z-index: 5; left: 50%; top: calc(var(--c) * 6); transform: translateX(-50%); margin: 0;
-    font: 700 calc(var(--c) * 150) / 1 "Space Grotesk", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em;
-    background: linear-gradient(180deg, #ffb0ec 0%, #f07fd8 55%, #e55ac9 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 calc(var(--c) * 4) 0 #d255bb) drop-shadow(0 calc(var(--c) * 14) calc(var(--c) * 14) rgba(150,40,130,.28));
-    pointer-events: none;
-  }
-  @media (max-aspect-ratio: 1/1) { .cv-title { font-size: calc(var(--c) * 110); top: calc(var(--c) * 4); } }
-
+  .cv-title { position: absolute; z-index: 5; left: 50%; top: calc(var(--c) * 4); transform: translateX(-50%); margin: 0; width: calc(var(--c) * 330); pointer-events: none; }
+  @media (max-aspect-ratio: 1/1) { .cv-title { width: calc(var(--c) * 250); top: calc(var(--c) * 2); } }
   .cv-stage { position: absolute; inset: 0 0 auto 0; height: calc(var(--c) * var(--stage-h)); touch-action: pan-y; }
   .cv-folder {
     position: absolute; left: calc(var(--c) * 130); top: calc(var(--c) * -5); width: calc(var(--c) * 1390);
@@ -118,7 +126,7 @@
     width: calc(var(--c) * var(--pw)); height: calc(var(--c) * var(--ph));
     padding: calc(var(--c) * var(--pad)) calc(var(--c) * (var(--pad) + 4));
     background: #e6e6e6; color: #000;
-    font: 400 calc(var(--c) * var(--fs)) / 1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font: 400 calc(var(--c) * var(--fs)) / 1.4 "Bricolage Grotesque", system-ui, sans-serif;
     box-shadow: 0 calc(var(--c) * 8) calc(var(--c) * 18) rgba(0,0,0,.28);
     overflow: hidden;
     transition: transform .8s cubic-bezier(.3,.8,.25,1), opacity .5s ease;
@@ -179,8 +187,9 @@
     --k: min(calc(100vw / 656), 1.25px);             /* used by the project sheet */
     --fs-body: max(13px, calc(var(--k) * 16));
     --cw: clamp(150px, calc(var(--pk) * 253), 300px);
+    --pink-text: #e257c5;                              /* a touch deeper than --pink-ui so the small text stays readable */
     position: relative; width: 100%; padding: calc(var(--pk) * 30) 0 calc(var(--pk) * 70);
-    font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
   }
   .pf-stage { position: relative; width: calc(var(--pk) * 1030); height: calc(var(--pk) * 1110); margin: 0 auto;
               transition: height .9s cubic-bezier(.3,.8,.25,1); }
@@ -189,7 +198,7 @@
   .pf-title { position: absolute; z-index: 1; left: calc(var(--pk) * 40); top: 0; width: calc(var(--pk) * 950);
               padding: 0; border: 0; background: none; cursor: default; }
   .pf.has-sel .pf-title { cursor: pointer; }
-  .pf-title img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+
 
   .pf-item {
     position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer;
@@ -208,7 +217,7 @@
   @keyframes bob { 0%,100% { transform: translateY(0) rotate(-.8deg); } 50% { transform: translateY(calc(var(--pk) * -10)) rotate(1deg); } }
   .pf-label {
     position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: calc(var(--pk) * 14);
-    white-space: nowrap; color: var(--pink-ui); font: 700 max(15px, calc(var(--pk) * 33)) / 1.1 "Space Grotesk", Arial, sans-serif;
+    white-space: nowrap; color: var(--pink-ui); font: 700 max(15px, calc(var(--pk) * 33)) / 1.1 "Bricolage Grotesque", system-ui, sans-serif;
     transition: opacity .35s ease;
   }
   .pf.has-sel .pf-label { opacity: 0; }
@@ -223,7 +232,7 @@
   .pf-name { margin: 0; color: var(--pink-ui); font-weight: 800; letter-spacing: -.025em; line-height: .92;
              font-size: calc(var(--pk) * var(--fs, 120)); white-space: pre-line; }
   .pf-back { margin-top: calc(var(--pk) * 18); padding: .3em .9em; border: 1.5px solid var(--pink-ui); border-radius: 999px; background: rgba(255,255,255,.4); color: var(--pink-ui);
-             font: 700 max(13px, calc(var(--pk) * 22)) / 1 "Space Grotesk", Arial, sans-serif; cursor: pointer; }
+             font: 700 max(13px, calc(var(--pk) * 22)) / 1 "Bricolage Grotesque", system-ui, sans-serif; cursor: pointer; }
   .pf-back:hover { background: #fff; }
   .pf-back:focus-visible { outline: 3px solid #c8102e; outline-offset: 3px; }
 
@@ -239,11 +248,12 @@
   }
   .pf-track::-webkit-scrollbar { display: none; }
   .pf-track.dragging { cursor: grabbing; scroll-snap-type: none; }
-  .pf-card { flex: 0 0 var(--cw); width: var(--cw); scroll-snap-align: start; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: #111;
-             font: 700 max(14px, calc(var(--pk) * 32)) / 1.2 "Space Grotesk", Arial, sans-serif; transition: transform .3s cubic-bezier(.3,1.3,.4,1); }
+  .pf-card { flex: 0 0 var(--cw); width: var(--cw); scroll-snap-align: start; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--pink-text);
+             display: flex; flex-direction: column; justify-content: flex-start; align-self: flex-start;
+             font: 700 max(14px, calc(var(--pk) * 32)) / 1.2 "Bricolage Grotesque", system-ui, sans-serif; transition: transform .3s cubic-bezier(.3,1.3,.4,1); }
   .pf-card:hover { transform: translateY(calc(var(--pk) * -6)); }
   .pf-card:focus-visible { outline: 3px solid #c8102e; outline-offset: 4px; }
-  .pf-card .thumb { display: block; aspect-ratio: 280 / 242; background: #f2f2f2; border: 1px solid #333; overflow: hidden; }
+  .pf-card .thumb { display: block; aspect-ratio: 280 / 242; background: #f2f2f2; border: 1.5px solid var(--pink-ui); overflow: hidden; }
   .pf-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pf-card .lab { display: block; margin-top: calc(var(--pk) * 14); }
   .pf-arrow {
@@ -263,7 +273,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .pf-inner { animation: none; } .pf-item, .pf-stage, .pf-band, .pf-nameblock, .pf-detail { transition: none !important; } }
 
-  .fs-detail h4 { margin: calc(var(--k) * 18) 0 .2em; font: 700 .78em/1.2 "Space Grotesk", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #666; }
+  .fs-detail h4 { margin: calc(var(--k) * 18) 0 .2em; font: 700 .78em/1.2 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #666; }
   /* project detail sheet */
   .fs-dim {
     position: fixed; inset: 0; z-index: 100; background: rgba(70,20,60,.32);
@@ -289,13 +299,19 @@
     border: 1.5px solid #444; background: #ececec; font: 500 max(18px, calc(var(--k) * 24)) / 1 Arial, sans-serif; cursor: pointer; padding: 0;
   }
   .fs-x:hover { background: #fff; }
-  .fs-main { width: 100%; aspect-ratio: 16 / 10; background: #f4f4f4; border: 1px solid #999; overflow: hidden; display: grid; place-items: center; color: #888; }
-  .fs-main img { width: 100%; height: 100%; object-fit: contain; display: block; background: #f4f4f4; }
+  .fs-main { width: 100%; background: #f4f4f4; border: 1px solid #999; color: #888; display: block; cursor: zoom-in; }
+  .fs-main.empty { aspect-ratio: 16 / 10; display: grid; place-items: center; cursor: default; }
+  .fs-main img { display: block; width: 100%; height: auto; }      /* the whole image, never cropped */
+  .fs-zoomhint { margin: calc(var(--k) * 6) 0 0; font-size: .8em; color: #777; }
+  .fs-light { position: fixed; inset: 0; z-index: 700; display: none; place-items: center; background: rgba(25,10,22,.9); cursor: zoom-out; }
+  .fs-light.show { display: grid; }
+  .fs-light img { max-width: 96vw; max-height: 94vh; width: auto; height: auto; object-fit: contain; box-shadow: 0 10px 50px rgba(0,0,0,.5); }
+  .fs-light button { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(0,0,0,.4); color: #fff; font: 500 24px/1 Arial, sans-serif; cursor: pointer; }
   .fs-strip { display: flex; gap: calc(var(--k) * 10); margin: calc(var(--k) * 10) 0 calc(var(--k) * 22); flex-wrap: wrap; }
   .fs-strip button { flex: 0 0 calc((100% - var(--k) * 20) / 3); aspect-ratio: 16 / 10; background: #f4f4f4; border: 1px solid #999; padding: 0; cursor: pointer; overflow: hidden; opacity: .7; }
   .fs-strip button[aria-current="true"] { opacity: 1; outline: 2px solid #111; }
   .fs-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .fs-detail h3 { margin: 0; font: 700 max(20px, calc(var(--k) * 30)) / 1.15 "Space Grotesk", Arial, sans-serif; }
+  .fs-detail h3 { margin: 0; font: 700 max(20px, calc(var(--k) * 30)) / 1.15 "Bricolage Grotesque", system-ui, sans-serif; }
   .fs-type { display: inline-block; margin: calc(var(--k) * 8) 0 calc(var(--k) * 16); padding: .1em .7em; border: 1px solid #444; border-radius: 999px; font-size: .9em; }
   .fs-meta { display: grid; grid-template-columns: max-content 1fr; gap: .25em 1.2em; margin: 0 0 calc(var(--k) * 18); }
   .fs-meta dt { color: #666; } .fs-meta dd { margin: 0; }
@@ -345,7 +361,7 @@
     right: calc(var(--pr) + var(--phw) * 1.12); bottom: calc(var(--ph) * .36);
     transform-origin: 100% 100%; transform: scale(.4); opacity: 0; pointer-events: none;
     transition: transform .55s cubic-bezier(.3,.9,.3,1.1) .25s, opacity .3s ease .25s;
-    color: #111; font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    color: #111; font-family: "Bricolage Grotesque", system-ui, sans-serif;
   }
   body.phone-on .phone-bubble { transform: none; opacity: 1; pointer-events: auto; }
   .phone-bubble svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
@@ -396,7 +412,16 @@
 
   <div class="site">
   <main class="stage" id="stage">
-    <img class="abs title-designer" src="assets/floating/designer-title.png" alt="Designer" draggable="false">
+    <div class="abs ltrs ltrs-designer title-designer" role="img" aria-label="designer" style="--W:1152;--H:308">
+      <span class="ltr" style="--cx:7.60;--cy:63.47;--w:14.54;--r:-24;--dur:5.9s;--d:-1.0s;--amp:1.10"><img src="assets/floating/letters/d.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:18.92;--cy:25.49;--w:14.47;--r:0;--dur:6.2s;--d:-1.8s;--amp:0.90"><img src="assets/floating/letters/e.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:33.16;--cy:55.84;--w:14.06;--r:-8;--dur:4.8s;--d:-2.7s;--amp:1.25"><img src="assets/floating/letters/s.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:43.66;--cy:33.44;--w:6.12;--r:14;--dur:5.1s;--d:-3.5s;--amp:1.05"><img src="assets/floating/letters/i.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:53.43;--cy:68.02;--w:15.03;--r:0;--dur:5.4s;--d:-4.3s;--amp:0.85"><img src="assets/floating/letters/g.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:68.66;--cy:32.95;--w:14.43;--r:2;--dur:5.7s;--d:-5.1s;--amp:1.20"><img src="assets/floating/letters/n.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:83.94;--cy:58.12;--w:14.47;--r:-16;--dur:6.0s;--d:-0.5s;--amp:1.00"><img src="assets/floating/letters/e.png" alt="" draggable="false"></span>
+      <span class="ltr" style="--cx:95.44;--cy:26.30;--w:10.85;--r:0;--dur:6.3s;--d:-1.3s;--amp:0.80"><img src="assets/floating/letters/r.png" alt="" draggable="false"></span>
+    </div>
 
     <!-- The hanging ID card -->
     <img class="abs id" id="id" src="assets/id.png"
@@ -407,7 +432,12 @@
 
   <!-- ================= CV carousel ================= -->
   <section class="cv" id="cv" aria-roledescription="carousel" aria-label="Curriculum vitae">
-    <h2 class="cv-title">CV</h2>
+    <h2 class="cv-title" aria-label="CV">
+<div class="ltrs ltrs-cv" role="img" aria-label="CV" style="--W:300;--H:150">
+  <span class="ltr" style="--cx:32.00;--cy:56.00;--w:44.97;--r:-7;--dur:5.2s;--d:-5.0s;--amp:0.85"><img src="assets/floating/letters/c.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:70.67;--cy:46.67;--w:49.33;--r:6;--dur:5.5s;--d:-0.3s;--amp:1.20"><img src="assets/floating/letters/v.png" alt="" draggable="false"></span>
+</div>
+</h2>
     <div class="cv-stage" id="cvStage">
       <img class="cv-folder" src="assets/blue-folder.png" alt="" loading="lazy" draggable="false">
 
@@ -528,7 +558,19 @@
   <!-- ================= Portfolio (built by the script below) ================= -->
   <section class="pf" id="pf" aria-label="Portfolio">
     <div class="pf-stage" id="pfStage">
-      <button class="pf-title" id="pfTitle" type="button" aria-label="Portfolio: back to all categories"><img src="assets/floating/portfolio-title.png" alt=""></button>
+      <button class="pf-title" id="pfTitle" type="button" aria-label="Portfolio: back to all categories">
+<div class="ltrs ltrs-portfolio" role="img" aria-label="Portfolio" style="--W:1202;--H:361">
+  <span class="ltr" style="--cx:6.57;--cy:73.55;--w:12.56;--r:-24;--dur:6.4s;--d:-3.0s;--amp:1.25"><img src="assets/floating/letters/p.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:22.67;--cy:43.35;--w:13.20;--r:5;--dur:5.0s;--d:-3.8s;--amp:1.05"><img src="assets/floating/letters/o.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:33.86;--cy:59.70;--w:9.27;--r:22;--dur:5.3s;--d:-4.7s;--amp:0.85"><img src="assets/floating/letters/r.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:44.13;--cy:36.98;--w:9.30;--r:0;--dur:5.6s;--d:-5.5s;--amp:1.20"><img src="assets/floating/letters/t.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:55.57;--cy:56.37;--w:9.25;--r:30;--dur:5.9s;--d:-0.8s;--amp:1.00"><img src="assets/floating/letters/f.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:66.64;--cy:66.34;--w:13.29;--r:2;--dur:6.2s;--d:-1.6s;--amp:0.80"><img src="assets/floating/letters/o.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:74.83;--cy:28.39;--w:5.16;--r:0;--dur:4.8s;--d:-2.5s;--amp:1.15"><img src="assets/floating/letters/l.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:83.19;--cy:25.90;--w:5.66;--r:21;--dur:5.1s;--d:-3.3s;--amp:0.95"><img src="assets/floating/letters/i.png" alt="" draggable="false"></span>
+  <span class="ltr" style="--cx:94.18;--cy:45.57;--w:13.20;--r:4;--dur:5.4s;--d:-4.1s;--amp:0.75"><img src="assets/floating/letters/o.png" alt="" draggable="false"></span>
+</div>
+</button>
       <div class="pf-nameblock" id="pfNameBlock">
         <h2 class="pf-name" id="pfName"></h2>
         <button class="pf-back" id="pfBack" type="button">← all categories</button>
@@ -540,6 +582,7 @@
       <button class="pf-arrow next" id="pfNext" type="button" aria-label="Next projects">›</button>
     </div></div></div>
     <div class="fs-dim" id="fsDim"></div>
+    <div class="fs-light" id="fsLight" role="dialog" aria-label="Full image"><button type="button" aria-label="Close image">×</button><img alt=""></div>
     <article class="fs-detail" id="fsDetail" role="dialog" aria-modal="true" aria-label="Project details" tabindex="-1"></article>
   </section>
 </div>
@@ -794,11 +837,11 @@
         "client": "Hideki",
         "role": "Art direction, graphic design",
         "tools": "Illustrator, Photoshop, Canva",
-        "desc": "Proposal on social media for Japanese restaurant Omakase style. Updating the strategy on their presence in social media, giving a more luxurious but welcoming vibe. Playing as week with urban life photography from Japan to add modernity. Be able to combine the scene of the restaurant, currently trends but still keep it the elegant touch",
-        "brief": "I was told to show what I would do if I was in control of social media in the restaurant.",
-        "process": "Did a research on the competitions, social media trends and talked with owner about what the restaurant had done and where is the direction they want to take.",
-        "result": "Document with before and after in the social media.",
-        "credits": "Images were a combination of already content in the restaurant and from free stock images. Illustration made by myself",
+        "desc": "A social media proposal for a Japanese omakase-style restaurant. It updates the strategy for their social media presence, giving it a more luxurious but welcoming vibe. Urban-life photography from Japan adds modernity. The aim is to combine the restaurant's setting with current trends while keeping an elegant touch.",
+        "brief": "I was asked to show what I would do if I were in control of the restaurant's social media.",
+        "process": "I researched competitors and social media trends, and talked with the owner about what the restaurant had done and the direction they want to take.",
+        "result": "A document showing the social media before and after.",
+        "credits": "Images were a combination of the restaurant's existing content and free stock images. Illustration made by me.",
         "link": "https://www.behance.net/gallery/258932819/Hideki-proposal"
       },
       {
@@ -811,11 +854,11 @@
         "client": "Potentia",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop, Canva",
-        "desc": "Proposal for social media with stories and reels",
-        "brief": "Challenge for Graphic design position focus on Boxing day in Lina Rooftop",
-        "process": "Give a proposal of what I would post on social media for the event (reel and stories)",
-        "result": "1 story with a illustrations and 2 reels",
-        "credits": "Content from stocks.",
+        "desc": "A social media proposal with stories and reels.",
+        "brief": "A challenge for a graphic design position, focused on Boxing Day at Lina Rooftop.",
+        "process": "A proposal of what I would post on social media for the event (reels and stories).",
+        "result": "One story with illustrations and two reels.",
+        "credits": "Content from stock sites.",
         "link": "https://www.behance.net/gallery/259498317/Lina-Rooftop-social-media-proposal"
       },
       {
@@ -828,11 +871,11 @@
         "client": "Practice",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop, Canva",
-        "desc": "Online shop that offer pre loved clothing and collectable pieces. Having millennials and Gen Z as target, posting not only what they have on sale but also outfit ideas, tips for thrifting and recommendation in brands and shops. Having a more maximalist vibe in the branding identity and communications.",
-        "brief": "Creation of content for social media that can show the essence of the brand",
-        "process": "Content, from photos,collages and reels.",
-        "result": "Social media content with posts, stories and reels",
-        "credits": "Images from pinterest and stock from the shop.",
+        "desc": "An online shop that offers pre-loved clothing and collectable pieces. Its target audience is millennials and Gen Z, so it posts not only what is on sale but also outfit ideas, thrifting tips, and brand and shop recommendations. It has a more maximalist vibe in its brand identity and communications.",
+        "brief": "Create social media content that shows the essence of the brand.",
+        "process": "Content including photos, collages, and reels.",
+        "result": "Social media content with posts, stories, and reels.",
+        "credits": "Images from Pinterest and stock from the shop.",
         "link": "https://www.instagram.com/the_f1nd_shop/"
       },
       {
@@ -843,13 +886,13 @@
         "type": "Grid, Reels, Stories",
         "year": "2025",
         "client": "Internship",
-        "role": "Graphic design, Video Editing",
+        "role": "Graphic design, video editing",
         "tools": "Illustrator, Photoshop, Canva",
-        "desc": "Created visual assets, photography, and video content for TEDxUQ — one of Queensland's largest independently organized TED events. Worked within a cross-functional marketing team to maintain brand consistency across digital and social platforms throughout the event cycle.",
-        "brief": "The marketing chief will send what will need to post, what image to use and what message it will need to show",
-        "process": "Graphics and photo editing and video editing",
-        "result": "Series of social content",
-        "credits": "Images from TedXUQ",
+        "desc": "Created visual assets, photography, and video content for TEDxUQ, one of Queensland's largest independently organized TED events. Worked within a cross-functional marketing team to maintain brand consistency across digital and social platforms throughout the event cycle.",
+        "brief": "The marketing chief sends what needs to be posted, which image to use, and what message to convey.",
+        "process": "Graphics, photo editing, and video editing.",
+        "result": "A series of social media content.",
+        "credits": "Images from TEDxUQ.",
         "link": "https://www.instagram.com/tedxuq/"
       },
       {
@@ -860,13 +903,13 @@
         "type": "Reels",
         "year": "2024",
         "client": "Brissy Moment",
-        "role": "Video filming, Video Editing",
+        "role": "Video filming, video editing",
         "tools": "CapCut, Illustrator",
-        "desc": "Reels that shows mini vlog around Brisbane and Gold Coast",
-        "brief": "Be able to create content to show different points of the cities",
-        "process": "Record the video and editing the content.",
-        "result": "A serie of reels",
-        "credits": "Videos recorded by me",
+        "desc": "Reels that show a mini vlog around Brisbane and the Gold Coast.",
+        "brief": "Create content that shows different points of interest in the cities.",
+        "process": "Recorded the video and edited the content.",
+        "result": "A series of reels.",
+        "credits": "Videos recorded by me.",
         "link": "https://www.instagram.com/brissymoment/"
       },
       {
@@ -880,10 +923,10 @@
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop, Canva",
         "desc": "This project was completed through ProjectBase, an APC program that connects students with small and medium-sized local businesses in Brisbane, providing opportunities to gain professional experience while studying.\nThe project involved collaborating with Shikha, an emerging fashion brand in the early stages of growth and market positioning. Responsibilities included creating content for social media, contributing to the development of the brand's digital presence and strengthening its communication with its target audience.\nThe work included planning and producing visual and promotional content aligned with the brand's identity, supporting its marketing strategies and increasing brand awareness across digital platforms.",
-        "brief": "Helping to impulse the local brand by social media.",
-        "process": "Graphics and photo editing and video editing",
-        "result": "Series of social content",
-        "credits": "Group project from ProjectBase",
+        "brief": "Help boost the local brand through social media.",
+        "process": "Graphics, photo editing, and video editing.",
+        "result": "A series of social media content.",
+        "credits": "Group project through ProjectBase.",
         "link": "https://www.behance.net/gallery/192381149/Shikha-social-media-material"
       },
       {
@@ -896,10 +939,10 @@
         "client": "Dra. Yessica Rentería",
         "role": "Graphic design",
         "tools": "Illustrator, Procreate",
-        "desc": "Instagram posts that combine information with illustration that represent what is been told",
-        "brief": "Create an illustration for each post that can represent the topic of the week and works that every illustrations cohesive with the last one",
-        "process": "Illustrations and graphics",
-        "result": "Different post with an adorable look and verified information",
+        "desc": "Instagram posts that combine information with illustrations that represent what is being said.",
+        "brief": "Create an illustration for each post that represents the topic of the week, and make sure every illustration is cohesive with the last one.",
+        "process": "Illustrations and graphics.",
+        "result": "Different posts with an adorable look and verified information.",
         "credits": "",
         "link": "https://www.behance.net/gallery/105841461/Ilustraciones-para-Dra-Yessica-Renteria"
       }
@@ -919,12 +962,12 @@
         "client": "Master project",
         "role": "Graphic design, UX research",
         "tools": "Figma, Illustrator, Base44, Stitch, GitHub",
-        "desc": "We created that works along Medicare, but focus on a better interaction for the user, easier to navigate and easy access to be able to have easy access to medical records",
-        "brief": "Find a problem in nowadays and find a solutions. Does not need to be an app, just need to do a proper research that can justified the result.",
-        "process": "UX research and UX designer",
-        "result": "Proper website with an interactive demo",
-        "credits": "Group project from Design Computing Studio 3 - Proposal (DECO7380)",
-        "link": ""
+        "desc": "We created a tool that works alongside Medicare but focuses on a better user experience: it is easier to navigate and gives easy access to medical records.",
+        "brief": "Find a problem in today's world and propose a solution. It does not need to be an app, but it needs proper research that justifies the result.",
+        "process": "UX research and UX design.",
+        "result": "A website with an interactive demo.",
+        "credits": "Group project from Design Computing Studio 3 – Proposal (DECO7380).",
+        "link": "https://www.figma.com/proto/VmkEq819RJ5QmEJKD6ZqzJ/Deco7380?node-id=47-1022&t=OSf61ihcxlmL85em-1"
       },
       {
         "slug": "the-otter",
@@ -934,13 +977,13 @@
         "type": "Website",
         "year": "2026",
         "client": "Practice",
-        "role": "UX Designer",
+        "role": "UX design",
         "tools": "Illustrator, Photoshop, Visual Studio Code, GitHub, Claude",
-        "desc": "Practice project focus on graphic design, branding identity, mockups and creation of website (UX/UI)",
-        "brief": "Website for the bar \"The Otter\", that will have different interactions for a better experience for the user",
-        "process": "UI/UX design",
-        "result": "Website",
-        "credits": "Image from free stock",
+        "desc": "A practice project focused on graphic design, brand identity, mockups, and the creation of a website (UX/UI).",
+        "brief": "A website for the bar \"The Otter\" with different interactions for a better user experience.",
+        "process": "UI/UX design.",
+        "result": "A website.",
+        "credits": "Images from free stock sites.",
         "link": "https://marianartirado1.github.io/TheOtter_site/"
       },
       {
@@ -951,14 +994,14 @@
         "type": "App",
         "year": "2025",
         "client": "Master project",
-        "role": "Graphic design, UX Designer",
+        "role": "Graphic design, UX design",
         "tools": "Illustrator, Photoshop, Visual Studio Code, GitHub, Figma",
         "desc": "Collaborative project focused on developing an educational application for children, designed to encourage outdoor exploration and learning about nature. The app invites users to discover the flora and fauna in their surroundings by taking photographs, while also providing access to relevant information about the observed species.\nThe experience is supported by a virtual companion that guides children throughout their explorations and teaches them about nature in an engaging and interactive way.\nIn addition, the application includes parental control features that allow parents to define safe exploration boundaries, manage screen time, and configure privacy settings, ensuring a secure and age-appropriate experience for children.",
-        "brief": "Create an useful app for kids, that it will be able to help to learn about the wildlife in australia and have interaction like camera use and geolocation.",
-        "process": "Creation of the main character, storytelling, background, elements inside the app and UX/UI",
-        "result": "Successful Children's Outdoor Adventure App with storytelling: Quinn is a young quokka from Rottnest Island who has never left home — and has no idea how to survive on the mainland. Children become his guides, helping him explore Brisbane's parks and natural areas. The narrative hook means children have a reason to go outside that isn't just \"go outside.\"",
-        "credits": "Group project from class Design Studio 3 Built 3801",
-        "link": "https://www.behance.net/gallery/227808747/WildTales-kids-app"
+        "brief": "Create a useful app for kids that helps them learn about Australian wildlife and includes interactions such as camera use and geolocation.",
+        "process": "Creation of the main character, storytelling, background, elements inside the app and UX/UI.",
+        "result": "A successful children's outdoor adventure app with storytelling. Quinn is a young quokka from Rottnest Island who has never left home and has no idea how to survive on the mainland. Children become his guides, helping him explore Brisbane's parks and natural areas. The narrative hook gives children a reason to go outside that isn't just \"go outside.\"",
+        "credits": "Group project from the class Design Studio 3 (BUILT 3801).",
+        "link": "https://www.figma.com/proto/I8XcJMYIoQRqkixVydLlap/WildTales?page-id=2095:58&node-id=2095-124&viewport=-118,-194,0.12&t=6K3EAT3fFoJLHSZy-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=2146:356"
       },
       {
         "slug": "international-student-australia",
@@ -970,11 +1013,11 @@
         "client": "Internship – International Student Australia",
         "role": "UX research",
         "tools": "Microsoft Excel, Word, Canva, Zoom, Premiere",
-        "desc": "UX internship completed as part of the APC Diploma of User Experience Design. Led the user testing team — planning sessions, coordinating team members, conducting research, and designing task-based questionnaires to evaluate the ISA platform. Delivered findings and recommendations to stakeholders.",
-        "brief": "Do UX research from the company",
-        "process": "UX research during the trimester and graphic designer",
-        "result": "Presentation with the owner with the research result",
-        "credits": "Group project from ProjectBase",
+        "desc": "UX internship completed as part of the APC Diploma of User Experience Design. Led the user testing team: planning sessions, coordinating team members, conducting research, and designing task-based questionnaires to evaluate the ISA platform. Delivered findings and recommendations to stakeholders.",
+        "brief": "Do UX research for the company.",
+        "process": "UX research during the trimester, and graphic design.",
+        "result": "A presentation of the research results to the owner.",
+        "credits": "Group project through ProjectBase.",
         "link": "https://www.behance.net/gallery/195222715/Case-Study-ISA"
       },
       {
@@ -985,13 +1028,13 @@
         "type": "Website",
         "year": "2024",
         "client": "Master project",
-        "role": "Graphic design, UX Designer",
+        "role": "Graphic design, UX design",
         "tools": "Illustrator, Photoshop, HTML, CSS",
         "desc": "Development of a website aimed at women who travel alone, designed to support trip planning and promote safer, more enriching travel experiences.\nThe platform provides destination recommendations, personalized travel suggestions, useful planning resources, and a community space where users can share experiences, advice, and relevant information.\nThe project involved a comprehensive process that included user and market research, brand identity development (branding), user experience design, and website development using HTML and CSS.",
-        "brief": "Create a web site either about cooking, traveling or fitness",
-        "process": "Graphic designer",
-        "result": "Website focus on traveling. The main target will be women and the site will help from tips from specific places to community vlog to be able help to have a better experience by traveling",
-        "credits": "Image from free stock",
+        "brief": "Create a website about either cooking, traveling, or fitness.",
+        "process": "Graphic designer.",
+        "result": "A website focused on traveling. The main target is women, and the site offers everything from tips about specific places to a community blog, to help them have a better travel experience.",
+        "credits": "Images from free stock sites.",
         "link": "https://www.behance.net/gallery/208071841/Sola-Website-Proposal"
       },
       {
@@ -1004,11 +1047,11 @@
         "client": "Diploma project",
         "role": "UX research",
         "tools": "Microsoft Excel, Word, Canva, Zoom, Premiere",
-        "desc": "UX Study research on social media services. The focus on the research is on the interaction currently happen with users and their interaction with Youtube and Facebook",
-        "brief": "Analyse the user experience of Facebook and Youtube users when they interact with the video feature of both platform",
-        "process": "UX research during the trimester and graphic designer",
-        "result": "Presentation with the research results",
-        "credits": "Project for Diploma of User Experience Design in APC",
+        "desc": "A UX research study on social media services, focused on how users currently interact with YouTube and Facebook.",
+        "brief": "Analyse the experience of Facebook and YouTube users when they interact with the video feature of both platforms.",
+        "process": "UX research during the trimester, and graphic design.",
+        "result": "A presentation of the research results.",
+        "credits": "Project for the Diploma of User Experience Design at APC.",
         "link": "https://www.behance.net/gallery/192378701/UX-Case-Study-Facebook-and-Youtube"
       },
       {
@@ -1021,11 +1064,11 @@
         "client": "Diploma project",
         "role": "UX research",
         "tools": "Microsoft Excel, Word, Canva, Zoom, Premiere, Figma",
-        "desc": "The main topic during this project was about a research in the moodle system of APC. We focus on how user either students and teacher seems the website and how they use it and finds way to improve the site.",
-        "brief": "Analyse the user experience of moodle of the school and show what I see that works and what doesn’t and how it will be improved",
-        "process": "UX research during the trimester and graphic designer",
-        "result": "Presentation with the research results",
-        "credits": "Project for Diploma of User Experience Design in APC",
+        "desc": "This project was a research study of APC's Moodle system. We focused on how users, both students and teachers, perceive and use the website, and on finding ways to improve it.",
+        "brief": "Analyse the user experience of the school's Moodle, show what works and what doesn't, and explain how it could be improved.",
+        "process": "UX research during the trimester, and graphic design.",
+        "result": "A presentation of the research results.",
+        "credits": "Project for the Diploma of User Experience Design at APC.",
         "link": "https://www.behance.net/gallery/192378535/UX-Case-study-APC"
       },
       {
@@ -1038,11 +1081,11 @@
         "client": "Promogator",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop",
-        "desc": "Update the website based on the new image of the brand",
-        "brief": "Update the website with the new images/graphics",
-        "process": "UX designer",
-        "result": "Website updated",
-        "credits": "Graphics from FreePick.com",
+        "desc": "Updated the website based on the brand's new image.",
+        "brief": "Update the website with the new images and graphics.",
+        "process": "UX design.",
+        "result": "Updated website.",
+        "credits": "Graphics from Freepik.com.",
         "link": "https://www.behance.net/gallery/142287335/Promogator-website"
       },
       {
@@ -1053,14 +1096,14 @@
         "type": "App",
         "year": "2019",
         "client": "Aquí Vivo",
-        "role": "Graphic design, UX Designer",
-        "tools": "Illustrator, Photoshop",
-        "desc": "Aquí Vivo was developed through ITESO's PAP program (Applied Professional Practice), a university initiative connecting business school students with small and medium local enterprises in Guadalajara. The brief: design a tool to improve how gated communities (\"cotos\") and apartment complexes handle administration and neighbour communication.",
-        "brief": "Help the owner to do UX research and for outcome do create the base of the app design",
-        "process": "UX research during the semester and graphic designer",
-        "result": "Research from the app and ux design based on the results",
-        "credits": "Group project from PAP internship from Business Faculty",
-        "link": "https://www.behance.net/gallery/192378349/App-design-Aqui-vivo"
+        "role": "Graphic design, UX design",
+        "tools": "Illustrator, Photoshop, Figma",
+        "desc": "Aquí Vivo was developed through ITESO's PAP program (Applied Professional Practice), a university initiative connecting business school students with small and medium-sized local businesses in Guadalajara. The brief: design a tool to improve how gated communities (\"cotos\") and apartment complexes handle administration and neighbor communication.",
+        "brief": "Help the owner with UX research and, as an outcome, create the base of the app design.",
+        "process": "UX research during the semester, and graphic design.",
+        "result": "Research for the app and a UX design based on the results.",
+        "credits": "Group project from the PAP internship at the Business Faculty.",
+        "link": "https://www.figma.com/design/YCljjZnJS5j7Iq4LL3d6RL/Aqui-vivo?node-id=0-1&t=ED8Y47271q5IfWil-1"
       }
     ]
   },
@@ -1078,11 +1121,11 @@
         "client": "Practice",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop",
-        "desc": "Update the image of the brand that represent better the account.",
-        "brief": "Update the image of the brand",
-        "process": "Graphic designer",
-        "result": "Visual branding",
-        "credits": "Mockups from free mockups stocks.",
+        "desc": "Updated the brand's image to represent the account better.",
+        "brief": "Update the brand's image.",
+        "process": "Graphic designer.",
+        "result": "Visual branding.",
+        "credits": "Mockups from free mockup stock sites.",
         "link": "https://www.behance.net/gallery/258851915/mr-Ilustrations-branding-identity"
       },
       {
@@ -1097,9 +1140,9 @@
         "tools": "Illustrator, Photoshop",
         "desc": "Project focused on developing the corporate image and visual identity of Pry, a café specializing in donuts. The objective was to create an attractive, consistent, and memorable brand that reflects the business's personality and resonates with its target audience.\nThe project involved brand research, the definition of brand values and positioning, and the development of a complete visual identity. Key branding elements were created, including the logo, color palette, typography, and graphic applications, ensuring consistent communication across different media and customer touchpoints.",
         "brief": "Branding for any type of business.",
-        "process": "Graphic designer",
-        "result": "Visual branding for a coffee shop",
-        "credits": "Mockups from free mockups stocks.",
+        "process": "Graphic designer.",
+        "result": "Visual branding for a coffee shop.",
+        "credits": "Mockups from free mockup stock sites.",
         "link": "https://www.behance.net/gallery/192380845/Try-branding"
       },
       {
@@ -1112,11 +1155,11 @@
         "client": "Practice",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop",
-        "desc": "Online shop that offer pre loved clothing and collectable pieces. Having millennials and Gen Z as target, posting not only what they have on sale but also outfit ideas, tips for thrifting and recommendation in brands and shops. Having a more maximalist vibe in the branding identity and communications.",
-        "brief": "Branding for a new brand. The shop has been existed for about 2 years but has no social media present.",
-        "process": "Creation of the brand identity",
-        "result": "Brand identity with logo and mockups",
-        "credits": "Mockups from free mockups stocks.",
+        "desc": "An online shop that offers pre-loved clothing and collectable pieces. Its target audience is millennials and Gen Z, so it posts not only what is on sale but also outfit ideas, thrifting tips, and brand and shop recommendations. It has a more maximalist vibe in its brand identity and communications.",
+        "brief": "Branding for a new brand. The shop has existed for about two years but has no social media presence.",
+        "process": "Creation of the brand identity.",
+        "result": "Brand identity with logo and mockups.",
+        "credits": "Mockups from free mockup stock sites.",
         "link": "https://www.behance.net/gallery/258852429/The-find"
       },
       {
@@ -1127,13 +1170,13 @@
         "type": "Brand identity",
         "year": "2026",
         "client": "Practice",
-        "role": "Graphic design, UX Designer",
+        "role": "Graphic design, UX design",
         "tools": "Illustrator, Photoshop, ChatGPT",
-        "desc": "Branding for a bar that serve wine and small snacks.",
-        "brief": "Branding for a new bar. The image need to be fresh and modern. The bar will serve wine and snack and as for the decoration of the place, is thinking to be white walls and wood elements. The inspiration will be the otter habitat",
-        "process": "Creation of the brand identity",
-        "result": "Brand identity with logo and mockups",
-        "credits": "Mockups generated by ChatGPT",
+        "desc": "Branding for a bar that serves wine and small snacks.",
+        "brief": "Branding for a new bar. The image needs to be fresh and modern. The bar will serve wine and snacks, and the decoration is planned to have white walls and wood elements. The inspiration is the otter's habitat.",
+        "process": "Creation of the brand identity.",
+        "result": "Brand identity with logo and mockups.",
+        "credits": "Mockups generated by ChatGPT.",
         "link": "https://www.behance.net/marianar_tirado"
       },
       {
@@ -1146,11 +1189,11 @@
         "client": "Master project",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop",
-        "desc": "Colorful branding that gives juvenile vibes, simple in design but it gets balance with the color palette.",
-        "brief": "",
-        "process": "Graphic designer",
-        "result": "",
-        "credits": "Image from stocks.",
+        "desc": "Development of a website aimed at women who travel alone, designed to support trip planning and promote safer, more enriching travel experiences.\nThe platform provides destination recommendations, personalized travel suggestions, useful planning resources, and a community space where users can share experiences, advice, and relevant information.\nThe project involved a comprehensive process that included user and market research, brand identity development (branding), user experience design, and website development using HTML and CSS.",
+        "brief": "Create a website about either cooking, traveling, or fitness.",
+        "process": "Graphic designer.",
+        "result": "Colorful branding that gives juvenile vibes. It is simple in design, but the color palette keeps it balanced.",
+        "credits": "Images from stock sites.",
         "link": "https://www.behance.net/gallery/208071841/Sola-Website-Proposal"
       }
     ]
@@ -1169,9 +1212,9 @@
         "client": "Promogator",
         "role": "Illustrator",
         "tools": "Illustrator, Photoshop",
-        "desc": "Graphic work for the branding that will be use in multiple part of the branding, like packaging and physical wallpaper",
-        "brief": "Be able to create something that can represent what the brand is and what they do and they can offer to the client",
-        "process": "Illustrations",
+        "desc": "Graphic work for the brand, to be used in multiple places such as packaging and physical wallpaper.",
+        "brief": "Create something that represents what the brand is, what it does, and what it can offer to clients.",
+        "process": "Illustrations.",
         "result": "Doodle illustrations with elements from the company.",
         "credits": "",
         "link": "https://www.behance.net/gallery/116386577/Promogator-Doodle-corporative"
@@ -1186,10 +1229,10 @@
         "client": "Freelance work",
         "role": "Illustrator",
         "tools": "Procreate",
-        "desc": "Customize serie of illustration for a wedding gift.",
-        "brief": "The inspiration was the lifestyle of the bride and groom and the moomins.",
-        "process": "Illustrations",
-        "result": "Serie of 6 different illustrations",
+        "desc": "A custom series of illustrations for a wedding gift.",
+        "brief": "The inspiration was the lifestyle of the bride and groom, and the Moomins.",
+        "process": "Illustrations.",
+        "result": "A series of six different illustrations.",
         "credits": "",
         "link": ""
       },
@@ -1203,10 +1246,10 @@
         "client": "Freelance work",
         "role": "Illustrator",
         "tools": "Illustrator, Procreate",
-        "desc": "Simple but cute illustration that is used for creating seasonal merch",
-        "brief": "Recreate christmas element that can be implement in custom item like mug or wrapping paper.",
-        "process": "Illustrations",
-        "result": "Christmas merch that is currently selling in Etsy",
+        "desc": "Simple but cute illustrations used to create seasonal merch.",
+        "brief": "Recreate Christmas elements that can be applied to custom items such as mugs or wrapping paper.",
+        "process": "Illustrations.",
+        "result": "Christmas merch that is currently on sale on Etsy.",
         "credits": "",
         "link": "https://www.etsy.com/au/shop/mrilustrations?ref=profile_header"
       },
@@ -1220,12 +1263,12 @@
         "client": "Freelance work",
         "role": "Illustrator",
         "tools": "Procreate",
-        "desc": "Illustration inspired in mexican modern candies",
-        "brief": "Inspiration based on wallpapers of collage of japanese candies with a \"kawaii\" style, but able to remake it in a mexican style",
-        "process": "Illustrations",
-        "result": "Poster with illustration with a cartoon-ish style",
-        "credits": "Candies from different companies in Mexico",
-        "link": "https://www.etsy.com/au/listing/4622985705/colorful-mexican-candy-pattern-rolled?ref=shop_home_active_1&logging_key=dcfcd0a79f71fef015d1e2774adcc002d06eb085%3A4622985705"
+        "desc": "Illustration inspired by modern Mexican candies.",
+        "brief": "Inspired by collage wallpapers of Japanese candies in a \"kawaii\" style, remade in a Mexican style.",
+        "process": "Illustrations.",
+        "result": "A poster with an illustration in a cartoonish style.",
+        "credits": "Candies from different companies in Mexico.",
+        "link": "https://www.etsy.com/au/listing/4622985705/colorful-mexican-candy-pattern-rolled"
       }
     ]
   },
@@ -1243,11 +1286,11 @@
         "client": "Master project",
         "role": "Graphic design",
         "tools": "Illustrator, Flourish",
-        "desc": "Netflix: are you still watching?\nProject focus on graph visualization, data demonstration\nThe following poster visually illustrates Netflix's growth and evolution over the past several years. It also highlights the increase in both the number of movies added to its catalog and the original productions created by Netflix itself.\nFurthermore, it reveals trends in the demand for different movie genres over time, showing how audience preferences have evolved. The poster also emphasizes the expansion of Netflix's catalog not only in terms of genres but also in the variety of languages and countries involved in film production, reflecting the platform's global reach.\nAll the information presented is based on a realistic and representative dataset.",
-        "brief": "Be able to create an infographic using data provided in class. The focus on the poster is able to show the information and find a specific point that it will lead to show the information",
-        "process": "Graphic designer",
-        "result": "Informative poster with graph visualization, data demonstration",
-        "credits": "Image from Netflix",
+        "desc": "A project focused on graph visualization and data demonstration.\nThis poster visually illustrates Netflix's growth and evolution over the past several years. It also highlights the increase in both the number of movies added to its catalog and the original productions created by Netflix itself.\nFurthermore, it reveals trends in the demand for different movie genres over time, showing how audience preferences have evolved. The poster also emphasizes the expansion of Netflix's catalog, not only in terms of genres but also in the variety of languages and countries involved in film production, reflecting the platform's global reach.\nAll the information presented is based on a realistic and representative dataset.",
+        "brief": "Create an infographic using data provided in class. The poster should present the information clearly and lead the viewer to a specific point.",
+        "process": "Graphic designer.",
+        "result": "An informative poster with graph visualization and data demonstration.",
+        "credits": "Images from Netflix.",
         "link": "https://www.behance.net/gallery/227809967/Information-Visualisation-about-Netflix"
       },
       {
@@ -1260,10 +1303,10 @@
         "client": "Freelance work",
         "role": "Graphic design",
         "tools": "Illustrator",
-        "desc": "Customize serie of illustrations from different cities/countries",
+        "desc": "A custom series of illustrations of different cities and countries.",
         "brief": "Create posters that represent cities or countries.",
-        "process": "Graphics",
-        "result": "Serie of posters",
+        "process": "Graphics.",
+        "result": "A series of posters.",
         "credits": "",
         "link": "https://www.behance.net/gallery/182794129/Cities-in-the-world"
       },
@@ -1277,10 +1320,10 @@
         "client": "Freelance work",
         "role": "Graphic design",
         "tools": "Illustrator",
-        "desc": "Customize serie of illustrations from different drinks",
-        "brief": "Create posters that represent classic drinks",
-        "process": "Graphics",
-        "result": "Serie of posters",
+        "desc": "A custom series of illustrations of different drinks.",
+        "brief": "Create posters that represent classic drinks.",
+        "process": "Graphics.",
+        "result": "A series of posters.",
         "credits": "",
         "link": "https://www.behance.net/gallery/182793903/Drinks"
       },
@@ -1294,10 +1337,10 @@
         "client": "Promogator",
         "role": "Graphic design",
         "tools": "Illustrator",
-        "desc": "Creation if the document of the sweater design that will be share to the factory to create the merch",
-        "brief": "Serie of different design for ugly sweaters what have logo, colors and elements of the brand",
-        "process": "Graphics",
-        "result": "Ugly sweaters created and made by request",
+        "desc": "Creation of the sweater design document that was shared with the factory to produce the merch.",
+        "brief": "A series of different designs for ugly sweaters that feature the brand's logo, colors, and elements.",
+        "process": "Graphics.",
+        "result": "Ugly sweaters designed and produced on request.",
         "credits": "",
         "link": "https://www.behance.net/gallery/142287189/Ugly-sweater-templates"
       },
@@ -1311,11 +1354,11 @@
         "client": "Promogator",
         "role": "Graphic design",
         "tools": "Illustrator, After Effects",
-        "desc": "Modified graphics that match the branding of the company, create small animation and gif that is use in the website and newsletter",
-        "brief": "Do as many as possible of graphic that can represent the company from products, process to actions.",
-        "process": "Graphics",
-        "result": "Serie of different graphics, either static or animated.",
-        "credits": "Graphics from FreePick.com",
+        "desc": "Modified graphics that match the company's branding, plus small animations and GIFs used on the website and in the newsletter.",
+        "brief": "Create as many graphics as possible to represent the company, from products and processes to actions.",
+        "process": "Graphics.",
+        "result": "A series of different graphics, either static or animated.",
+        "credits": "Graphics from Freepik.com.",
         "link": "https://www.behance.net/gallery/122827927/Graphics-for-categories"
       },
       {
@@ -1328,10 +1371,10 @@
         "client": "Freelance work",
         "role": "Graphic design",
         "tools": "Illustrator",
-        "desc": "Customize serie of illustrations from different cities/countries",
-        "brief": "Be able to create posters that represent cities or countries with and aesthetic map",
-        "process": "Graphics",
-        "result": "Serie of posters",
+        "desc": "A custom series of illustrations of different cities and countries.",
+        "brief": "Create posters that represent cities or countries with an aesthetic map.",
+        "process": "Graphics.",
+        "result": "A series of posters.",
         "credits": "",
         "link": "https://www.behance.net/gallery/182887993/Maps-of-Cities"
       },
@@ -1345,10 +1388,10 @@
         "client": "Internship",
         "role": "Graphic design",
         "tools": "Illustrator, Photoshop",
-        "desc": "Joined a multidisciplinary team(a start up) at FH Joanneum,Graz, Austria (as part of my undergraduate semester abroad) to design graphics, marketing materials, and a VR application for EuroSPI 2018 — a major European software engineering conference. Collaborated with programmers and designers across 5 months, iterating on deliverables through structured review cycles.",
-        "brief": "Find a company that will that our star up and work in a project during 6 months.",
-        "process": "Help with branding, iconography from EuroSPI",
-        "result": "A useful app that help people find information during the EuroSPI conference Lisboa 2018",
+        "desc": "Joined a multidisciplinary team (a start-up) at FH Joanneum, Graz, Austria (as part of my undergraduate semester abroad) to design graphics, marketing materials, and a VR application for EuroSPI 2018, a major European software engineering conference. Collaborated with programmers and designers over five months, iterating on deliverables through structured review cycles.",
+        "brief": "Find a company that would take on our start-up and work on a project for six months.",
+        "process": "Helped with branding and iconography for EuroSPI.",
+        "result": "A useful app that helps people find information during the EuroSPI conference in Lisbon, 2018.",
         "credits": "",
         "link": "https://www.behance.net/gallery/192380027/EuroSPI-by-Uality"
       }
@@ -1366,14 +1409,14 @@
         "type": "Robotic presentation",
         "year": "2026",
         "client": "Master project",
-        "role": "Graphic design, UX Designer",
+        "role": "Graphic design, UX design",
         "tools": "Illustrator, Procreate, Photoshop, Laser cutting",
-        "desc": "Carnival game inspired on the snakes and ladders. Moving labyrinth made out of acrylic that can moving by contact between players. It does have \"tricky\" parts like hole and \"shocks\" (small physical shock to the players). The goal is to be able to fishing the labyrinth together.",
-        "brief": "Inspired by the carnivals games, it will need to built a physical game that can use electronic element and can be useful. It need to have interaction between player and need to have deep meaning",
-        "process": "Industrial design, modeling, physical work, coding",
-        "result": "Functional game with physical elements, branding and site",
-        "credits": "Group project from class Physical Computing DECO7385",
-        "link": ""
+        "desc": "A carnival game inspired by snakes and ladders. It is a moving labyrinth made of acrylic that players move by touching it. It has \"tricky\" parts, such as holes and \"shocks\" (small physical shocks to the players). The goal is to finish the labyrinth together.",
+        "brief": "Inspired by carnival games, build a physical game that uses electronic elements and has a purpose. It needs to have interaction between players and a deeper meaning.",
+        "process": "Industrial design, modeling, physical work, coding.",
+        "result": "A functional game with physical elements, branding, and a website.",
+        "credits": "Group project for the class Physical Computing (DECO7385).",
+        "link": "keep%20it%20rolling/Keep_it_rollin.html"
       },
       {
         "slug": "render-room",
@@ -1383,12 +1426,12 @@
         "type": "VR project, Unity, 3D modelling",
         "year": "2026",
         "client": "Master project",
-        "role": "UX Designer",
-        "tools": "Unity, Photoshop, Meta Quest",
+        "role": "UX design",
+        "tools": "Unity, Photoshop, Meta headset",
         "desc": "This virtual reality project was developed to gain hands-on experience with Unity and to learn the fundamentals of designing and building immersive VR environments. The project involved developing movement systems, interactive features, and virtual environment integrations, while exploring concepts that could be applied to metaverse-compatible experiences.\nThe final outcome was an interactive virtual room simulation where users can move freely throughout the environment and interact with various objects. Implemented features include controlling music, switching lamps on and off, and engaging with different items within the room, creating an immersive and functional virtual experience.",
-        "brief": "Need to create a simulator, that can be able to show the render and create element that will be interactive with the meta equipment",
-        "process": "Modeling and coding",
-        "result": "A useful simulator that works by computer commands and with the meta set",
+        "brief": "Create a simulator that can show the render and includes elements that are interactive with the Meta equipment.",
+        "process": "Modeling and coding.",
+        "result": "A useful simulator that works with computer commands and with the Meta headset.",
         "credits": "",
         "link": "https://www.behance.net/gallery/208071625/Cozy-Room-Prototype"
       }
@@ -1425,7 +1468,7 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const paras = t => String(t).split('\n').filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
   const linkLabel = u => /behance/i.test(u) ? 'View on Behance' : /instagram/i.test(u) ? 'View on Instagram' : /etsy/i.test(u) ? 'View on Etsy'
-                       : /github\.io/i.test(u) ? 'Visit the site' : 'View project';
+                       : /github\.io/i.test(u) ? 'Visit the site' : !/^https?:/i.test(u) ? 'Open the project page' : 'View project';
   const byId = id => FOLDERS.find(f => f.id === id);
 
   // find the first existing file for "path/name" (tries .jpg, .png, .webp)
@@ -1538,7 +1581,7 @@
     const block = (h, t) => t ? `<h4>${h}</h4>${paras(t)}` : '';
     detail.innerHTML =
       `<button class="fs-x" type="button" aria-label="Close project">×</button>` +
-      `<div class="fs-main">image</div><div class="fs-strip"></div>` +
+      `<div class="fs-main empty">image</div><div class="fs-strip"></div>` +
       `<h3>${esc(p.title)}</h3><span class="fs-type">${esc(p.type || p.ctype)}</span>` +
       `<dl class="fs-meta">${meta}</dl>` +
       paras(p.desc || '') +
@@ -1562,12 +1605,21 @@
     if (activeCard !== card || !pf.classList.contains('has-detail')) return;
     const imgs = [cover, ...rest].filter(Boolean);
     if (!imgs.length) return;
-    const show = n => { main.innerHTML = `<img src="${esc(imgs[n])}" alt="${esc(p.title)} ${n + 1}">`;
+    const show = n => { main.classList.remove('empty'); main.title = 'Click to see the image full size';
+                        main.innerHTML = `<img src="${esc(imgs[n])}" alt="${esc(p.title)} ${n + 1}">`; main.dataset.n = n;
                         strip.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === n))); };
     strip.innerHTML = imgs.map((u, n) => `<button type="button" aria-label="Image ${n + 1}" aria-current="${n === 0}"><img src="${esc(u)}" alt=""></button>`).join('');
     strip.querySelectorAll('button').forEach((b, n) => b.addEventListener('click', () => show(n)));
+    main.onclick = () => openLight(imgs[+main.dataset.n || 0]);
     show(0);
   }
+  // ---- full-size image viewer ----
+  const light = document.getElementById('fsLight'), lightImg = light.querySelector('img');
+  function openLight(src) { lightImg.src = src; light.classList.add('show'); }
+  function closeLight() { light.classList.remove('show'); lightImg.removeAttribute('src'); }
+  light.addEventListener('click', closeLight);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && light.classList.contains('show')) { e.stopImmediatePropagation(); closeLight(); } }, true);
+
   function closeDetail(refocus) {
     if (!pf.classList.contains('has-detail')) return;
     pf.classList.remove('has-detail');
@@ -1598,7 +1650,7 @@
     behance:   'https://www.behance.net/marianar_tirado',
     cv:        'assets/Mariana-Ramirez-Portfolio.pdf',      // put your PDF here
     linkedin:  'https://www.linkedin.com/in/marianartirado',
-    instagram: 'https://www.instagram.com/mr.ilustrations'
+    instagram: 'https://www.instagram.com/mr_illustrations'
   };
 
   const phoneBtn = document.getElementById('phoneBtn');
