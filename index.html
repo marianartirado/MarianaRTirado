@@ -22,7 +22,7 @@
     --pink-ui: #ee7fd5;         /* text and details in the portfolio */
 
     /* element positions (desktop) */
-    --id-x: 735;  --id-y: -262; --id-w: 546;
+    --id-x: 757;  --id-y: -108; --id-w: 452;
     --ds-x: 170;  --ds-y: 150;  --ds-w: 1680;
   }
   /* Portrait / phones: 1000-unit-wide canvas */
@@ -30,7 +30,7 @@
     :root {
       --u: calc(100vw / 1000);
       --stage-h: 930;
-      --id-x: 240;  --id-y: -150; --id-w: 520;
+      --id-x: 305;  --id-y: -70;  --id-w: 390;
       --ds-x: 20;   --ds-y: 250;  --ds-w: 960;
     }
     .stage { min-height: 0; }
@@ -100,6 +100,21 @@
     filter: drop-shadow(0 calc(var(--u)*14) calc(var(--u)*14) rgba(120,30,100,.3));
   }
   .id.dragging { cursor: grabbing; }
+  .id > img, .id-flipwrap, .id-flip { display: block; }
+  .id-strap { width: 100%; height: auto; pointer-events: none; user-select: none; }
+  /* only the lower part (hook + card) turns over; the strap stays put */
+  .id-flipwrap { perspective: calc(var(--u) * 2600); }
+  .id-flip { position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+             transform-style: preserve-3d; transform-origin: 48.9% 50%;
+             transition: transform .95s cubic-bezier(.3,.85,.25,1.05); }
+  .id-face { display: block; width: 100%; height: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; user-select: none; }
+  .id-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+  .id.flipped .id-flip { transform: rotateY(180deg); }
+  .id:not(.flipped) .id-flip:hover { transform: rotateY(9deg); }
+  .id.flipped .id-flip:hover { transform: rotateY(171deg); }
+  .id-flip:focus-visible { outline: calc(var(--u) * 4) solid #c8102e; outline-offset: calc(var(--u) * 6); border-radius: calc(var(--u) * 30); }
+  @media (prefers-reduced-motion: reduce) { .id-flip { transition: none; } }
+
 
   /* ---------- CV carousel ---------- */
   .cv {
@@ -356,13 +371,13 @@
   .phone-open .key { cursor: pointer; outline: none; pointer-events: none; }
   body.phone-on .phone-open .key { pointer-events: all; }
   .phone-open .hit { fill: transparent; stroke: none; }
-  .phone-open .key image { transition: filter .15s ease, transform .15s ease; transform-box: fill-box; transform-origin: 50% 60%; }
-  .phone-open .key:hover image { filter: brightness(1.07) saturate(1.05); transform: translateY(-1.5px) scale(1.03); }
+  /* the picture already has every key in it; this copy of the key only appears on hover so the button looks like it lifts */
+  .phone-open .kimg { opacity: 0; transition: opacity .15s ease, transform .15s ease; }
+  .phone-open .key:hover .kimg { opacity: 1; filter: brightness(1.07) saturate(1.05); transform: translateY(-1.5px) scale(1.02); }
   .phone-open .key:focus-visible .hit { stroke: #c8102e; stroke-width: 5; }
-  .phone-open .key.pressed image { animation: keypress .3s ease; }
-  .phone-open .key.nope.pressed image { animation: keynope .35s ease; }
-  @keyframes keypress { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(5px) scale(.93); filter: brightness(.92); } 100% { transform: none; } }
-  @keyframes keynope { 0%,100% { transform: none } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+  .phone-open .key.pressed .hit { animation: keyflash .3s ease; }
+  .phone-open .key.nope.pressed .hit { animation: keyflash .3s ease; }
+  @keyframes keyflash { 0% { fill: rgba(255,255,255,.75); } 100% { fill: transparent; } }
 
   /* two bubbles */
   .pbubble {
@@ -438,9 +453,15 @@
     </div>
 
     <!-- The hanging ID card -->
-    <img class="abs id" id="id" src="assets/id.png"
-         alt="ID card: Mariana Ramirez T. – Graphic, UX/UI, Branding, Video Editing, Illustration, Web design, Editorial Design"
-         draggable="false">
+    <div class="abs id" id="id">
+      <img class="id-strap" src="assets/id-strap.png" alt="" draggable="false">
+      <div class="id-flipwrap">
+        <button class="id-flip" id="idFlip" type="button" aria-pressed="false" title="Click to flip the ID card" aria-label="ID card. Press to flip it over">
+          <img class="id-face id-front" src="assets/id-front.png" alt="ID card: Mariana Ramirez Tirado" draggable="false">
+          <img class="id-face id-back" src="assets/id-back.png" alt="Back of the ID card: Graphics, UX/UI, Branding, Video Editing, Illustrations, Web design, Editorial Design" aria-hidden="true" draggable="false">
+        </button>
+      </div>
+    </div>
 
   </main>
 
@@ -607,21 +628,20 @@
 </button>
 <div class="phone-open" id="phoneOpen" role="dialog" aria-label="Contact phone">
   <svg viewBox="0 0 676 1951" focusable="false">
-    <image href="assets/phone/body-v2.png" x="0" y="0" width="676" height="1951"/>
-    <image href="assets/phone/keys/key-green.png" x="100.9" y="1022.5" width="132.1" height="104.3"/>
-    <g class="key" data-key="1" role="button" tabindex="0" aria-label="1: email"><image href="assets/phone/keys/key-1.png" x="97.8" y="1138.2" width="131.4" height="108.2"/><rect class="hit" x="99" y="1135" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="2" role="button" tabindex="0" aria-label="2: Behance"><image href="assets/phone/keys/key-2.png" x="261.9" y="1140.5" width="131.3" height="105.7"/><rect class="hit" x="263" y="1135" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="3" role="button" tabindex="0" aria-label="3: download CV"><image href="assets/phone/keys/key-3.png" x="416.9" y="1139.6" width="131.3" height="106.6"/><rect class="hit" x="418" y="1135" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="4" role="button" tabindex="0" aria-label="4: LinkedIn"><image href="assets/phone/keys/key-4.png" x="97.9" y="1278.5" width="131.3" height="105.7"/><rect class="hit" x="99" y="1273" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="5" role="button" tabindex="0" aria-label="5: Instagram"><image href="assets/phone/keys/key-5.png" x="261.8" y="1278.5" width="131.5" height="105.8"/><rect class="hit" x="263" y="1273" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="6" role="button" tabindex="0" aria-label="6"><image href="assets/phone/keys/key-6.png" x="416.8" y="1278.5" width="131.4" height="105.8"/><rect class="hit" x="418" y="1273" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="7" role="button" tabindex="0" aria-label="7"><image href="assets/phone/keys/key-7.png" x="97.8" y="1415.5" width="131.4" height="105.8"/><rect class="hit" x="99" y="1410" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="8" role="button" tabindex="0" aria-label="8"><image href="assets/phone/keys/key-8.png" x="261.9" y="1415.5" width="131.3" height="105.7"/><rect class="hit" x="263" y="1410" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="9" role="button" tabindex="0" aria-label="9"><image href="assets/phone/keys/key-9.png" x="416.9" y="1415.5" width="131.3" height="105.7"/><rect class="hit" x="418" y="1410" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="*" role="button" tabindex="0" aria-label="*: surprise"><image href="assets/phone/keys/key-star.png" x="97.8" y="1554.5" width="131.4" height="105.3"/><rect class="hit" x="99" y="1549" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="0" role="button" tabindex="0" aria-label="0"><image href="assets/phone/keys/key-0.png" x="261.9" y="1554.5" width="131.3" height="105.3"/><rect class="hit" x="263" y="1549" width="136" height="102" rx="14"/></g>
-    <g class="key nope" data-key="#" role="button" tabindex="0" aria-label="#"><image href="assets/phone/keys/key-hash.png" x="416.9" y="1554.5" width="131.3" height="105.3"/><rect class="hit" x="418" y="1549" width="136" height="102" rx="14"/></g>
-    <g class="key" data-key="end" role="button" tabindex="0" aria-label="Hang up (close)"><image href="assets/phone/keys/key-red.png" x="416.5" y="1022.5" width="132.0" height="106.7"/><rect class="hit" x="418" y="1017" width="136" height="102" rx="14"/></g>
+    <image href="assets/phone/phone-open-v3.webp" x="0" y="0" width="676" height="1951"/>
+    <g class="key" data-key="1" role="button" tabindex="0" aria-label="1: email"><image class="kimg" href="assets/phone/keys/key-1.png" x="97.8" y="1138.2" width="131.4" height="108.2" style="transform-origin:163.5px 1203.1px"/><rect class="hit" x="99" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="2" role="button" tabindex="0" aria-label="2: Behance"><image class="kimg" href="assets/phone/keys/key-2.png" x="261.9" y="1140.5" width="131.3" height="105.7" style="transform-origin:327.5px 1203.9px"/><rect class="hit" x="263" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="3" role="button" tabindex="0" aria-label="3: download CV"><image class="kimg" href="assets/phone/keys/key-3.png" x="416.9" y="1139.6" width="131.3" height="106.6" style="transform-origin:482.5px 1203.6px"/><rect class="hit" x="418" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="4" role="button" tabindex="0" aria-label="4: LinkedIn"><image class="kimg" href="assets/phone/keys/key-4.png" x="97.9" y="1278.5" width="131.3" height="105.7" style="transform-origin:163.6px 1341.9px"/><rect class="hit" x="99" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="5" role="button" tabindex="0" aria-label="5: Instagram"><image class="kimg" href="assets/phone/keys/key-5.png" x="261.8" y="1278.5" width="131.5" height="105.8" style="transform-origin:327.6px 1342.0px"/><rect class="hit" x="263" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="6" role="button" tabindex="0" aria-label="6"><image class="kimg" href="assets/phone/keys/key-6.png" x="416.8" y="1278.5" width="131.4" height="105.8" style="transform-origin:482.5px 1342.0px"/><rect class="hit" x="418" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="7" role="button" tabindex="0" aria-label="7"><image class="kimg" href="assets/phone/keys/key-7.png" x="97.8" y="1415.5" width="131.4" height="105.8" style="transform-origin:163.5px 1479.0px"/><rect class="hit" x="99" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="8" role="button" tabindex="0" aria-label="8"><image class="kimg" href="assets/phone/keys/key-8.png" x="261.9" y="1415.5" width="131.3" height="105.7" style="transform-origin:327.5px 1478.9px"/><rect class="hit" x="263" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="9" role="button" tabindex="0" aria-label="9"><image class="kimg" href="assets/phone/keys/key-9.png" x="416.9" y="1415.5" width="131.3" height="105.7" style="transform-origin:482.5px 1478.9px"/><rect class="hit" x="418" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="*" role="button" tabindex="0" aria-label="*: surprise"><image class="kimg" href="assets/phone/keys/key-star.png" x="97.8" y="1554.5" width="131.4" height="105.3" style="transform-origin:163.5px 1617.7px"/><rect class="hit" x="99" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="0" role="button" tabindex="0" aria-label="0"><image class="kimg" href="assets/phone/keys/key-0.png" x="261.9" y="1554.5" width="131.3" height="105.3" style="transform-origin:327.5px 1617.7px"/><rect class="hit" x="263" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="#" role="button" tabindex="0" aria-label="#"><image class="kimg" href="assets/phone/keys/key-hash.png" x="416.9" y="1554.5" width="131.3" height="105.3" style="transform-origin:482.5px 1617.7px"/><rect class="hit" x="418" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="end" role="button" tabindex="0" aria-label="Hang up (close)"><image class="kimg" href="assets/phone/keys/key-red.png" x="416.5" y="1022.5" width="132.0" height="106.7" style="transform-origin:482.5px 1086.5px"/><rect class="hit" x="418" y="1017" width="136" height="102" rx="14"/></g>
   </svg>
 </div>
 <div class="phone-veil" id="phoneVeil" aria-hidden="true"></div>
@@ -701,8 +721,19 @@
     return { x: r.left + r.width / 2, y: r.top - 0 };
   }
   let pivotPt = null, prevAngle = 0, prevT = 0;
+  let downX = 0, downY = 0, moved = false, onCard = false;
+  const idFlip = document.getElementById('idFlip');
+  function flipCard() {
+    const on = id.classList.toggle('flipped');
+    idFlip.setAttribute('aria-pressed', String(on));
+    id.querySelector('.id-front').setAttribute('aria-hidden', String(on));
+    id.querySelector('.id-back').setAttribute('aria-hidden', String(!on));
+    vel += on ? 90 : -90;                 // a little swing as it turns
+  }
+  idFlip.addEventListener('click', e => { if (e.detail === 0) flipCard(); });   // keyboard (Enter / Space)
 
   id.addEventListener('pointerdown', e => {
+    downX = e.clientX; downY = e.clientY; moved = false; onCard = !!e.target.closest('.id-flip');
     dragging = true;
     id.classList.add('dragging');
     id.setPointerCapture(e.pointerId);
@@ -713,6 +744,7 @@
   });
   id.addEventListener('pointermove', e => {
     if (!dragging) return;
+    if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) moved = true;
     const dx = e.clientX - pivotPt.x;
     const dy = Math.max(120, e.clientY - pivotPt.y);
     let a = Math.atan2(dx, dy) * 180 / Math.PI;
@@ -723,7 +755,7 @@
     prevAngle = a; prevT = now; angle = a;
   });
   const release = () => { dragging = false; id.classList.remove('dragging'); };
-  id.addEventListener('pointerup', release);
+  id.addEventListener('pointerup', () => { const tap = !moved && onCard; release(); if (tap) flipCard(); });
   id.addEventListener('pointercancel', release);
 
   /* ======================================================
@@ -1668,7 +1700,7 @@
     behance:   'https://www.behance.net/marianar_tirado',
     cv:        'assets/Mariana-Ramirez-Portfolio.pdf',      // put your PDF here
     linkedin:  'https://www.linkedin.com/in/marianartirado',
-    instagram: 'https://www.instagram.com/mr_illustrations'
+    instagram: 'https://www.instagram.com/mr.ilustrations'
   };
 
   const phoneBtn = document.getElementById('phoneBtn');
