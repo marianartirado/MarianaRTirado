@@ -332,61 +332,75 @@
   @keyframes ring { 0%,100% { transform: rotate(0) } 15% { transform: rotate(-9deg) } 35% { transform: rotate(8deg) } 55% { transform: rotate(-6deg) } 75% { transform: rotate(4deg) } }
   body.phone-on .phone-closed { opacity: 0; pointer-events: none; transform: scale(1.8) rotate(22deg); animation: none; }
 
-  :root { --ph: min(80vh, 720px); --pr: 13vw; --phw: calc(var(--ph) * .3465); }
-  .phone-open {
-    position: fixed; z-index: 301; right: var(--pr); bottom: -1vh;
-    height: var(--ph); width: var(--phw);
-    transform-origin: 50% 100%; transform: rotate(0deg) scale(.12);
-    opacity: 0; pointer-events: none;
-    transition: transform .7s cubic-bezier(.3,.85,.25,1.08), opacity .3s ease;
+  /* The contact phone opens in the middle of a blurred page, with two speech bubbles */
+  :root { --ph: min(84vh, 880px); --phw: calc(var(--ph) * .3465); --cx: 54vw; --cy: 52vh; }
+  .phone-veil {
+    position: fixed; inset: 0; z-index: 299; background: rgba(238,230,225,.38);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+    opacity: 0; pointer-events: none; transition: opacity .5s ease;
   }
-  body.phone-on .phone-open { opacity: 1; transform: rotate(19deg) scale(1); pointer-events: none; }
-  .phone-open img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
-  .phone-open .key {
-    position: absolute; padding: 0; border: 0; border-radius: 14%/22%; background: transparent; cursor: pointer;
-    left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
-    -webkit-tap-highlight-color: transparent; pointer-events: none;
-  }
-  body.phone-on .phone-open .key { pointer-events: auto; }
-  .phone-open .key:hover { background: rgba(255,255,255,.28); }
-  .phone-open .key:focus-visible { outline: 3px solid #c8102e; outline-offset: 2px; }
-  .phone-open .key.pressed { animation: press .28s ease; }
-  .phone-open .key.nope.pressed { animation: nope .35s ease; }
-  @keyframes press { 0% { background: rgba(255,255,255,.7); transform: scale(.9) } 100% { background: transparent; transform: none } }
-  @keyframes nope { 0%,100% { transform: none } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+  body.phone-on .phone-veil { opacity: 1; pointer-events: auto; }
 
-  .phone-bubble {
-    --bw: min(54vw, 640px);
-    position: fixed; z-index: 302; width: var(--bw); aspect-ratio: 890 / 640;
-    right: calc(var(--pr) + var(--phw) * 1.12); bottom: calc(var(--ph) * .36);
-    transform-origin: 100% 100%; transform: scale(.4); opacity: 0; pointer-events: none;
-    transition: transform .55s cubic-bezier(.3,.9,.3,1.1) .25s, opacity .3s ease .25s;
-    color: #111; font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  .phone-open {
+    position: fixed; z-index: 301; left: var(--cx); top: var(--cy);
+    height: var(--ph); width: var(--phw);
+    transform-origin: 50% 50%;
+    transform: translate(calc(-50% + 40vw), calc(-50% + 38vh)) rotate(0deg) scale(.12);   /* starts down in the corner, where the closed phone is */
+    opacity: 0; pointer-events: none;
+    transition: transform .8s cubic-bezier(.3,.85,.25,1.08), opacity .35s ease;
+    filter: drop-shadow(0 calc(var(--ph) * .03) calc(var(--ph) * .05) rgba(120,30,100,.28));
   }
-  body.phone-on .phone-bubble { transform: none; opacity: 1; pointer-events: auto; }
-  .phone-bubble svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
-  .bubble-text {
-    position: absolute; left: 8%; right: 8%; top: 9%; height: 66%;
-    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
-    font-size: calc(var(--bw) * .043); line-height: 1.32;
+  body.phone-on .phone-open { opacity: 1; transform: translate(-50%, -50%) rotate(19deg) scale(1); pointer-events: none; }
+  .phone-open svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; user-select: none; }
+  /* the key areas live inside the same SVG as the picture, so they always stay exactly on the keys */
+  .phone-open .key { cursor: pointer; outline: none; pointer-events: none; }
+  body.phone-on .phone-open .key { pointer-events: all; }
+  .phone-open .hit { fill: transparent; stroke: none; }
+  .phone-open .key image { transition: filter .15s ease, transform .15s ease; transform-box: fill-box; transform-origin: 50% 60%; }
+  .phone-open .key:hover image { filter: brightness(1.07) saturate(1.05); transform: translateY(-1.5px) scale(1.03); }
+  .phone-open .key:focus-visible .hit { stroke: #c8102e; stroke-width: 5; }
+  .phone-open .key.pressed image { animation: keypress .3s ease; }
+  .phone-open .key.nope.pressed image { animation: keynope .35s ease; }
+  @keyframes keypress { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(5px) scale(.93); filter: brightness(.92); } 100% { transform: none; } }
+  @keyframes keynope { 0%,100% { transform: none } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+
+  /* two bubbles */
+  .pbubble {
+    position: fixed; z-index: 302; opacity: 0; pointer-events: none; color: #444;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    transition: transform .6s cubic-bezier(.3,.9,.3,1.1), opacity .35s ease;
   }
-  .bubble-text .hello { font-size: 1.12em; margin-bottom: .15em; }
-  .bubble-text button {
-    font: inherit; color: inherit; background: none; border: 0; padding: 0 .4em; cursor: pointer; border-radius: 8px;
+  body.phone-on .pbubble { transform: none; opacity: 1; pointer-events: auto; }
+  .pbubble svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(120,40,110,.2)); }
+  .pbubble path, .pbubble rect, .pbubble polygon { fill: #f3f3f3; }
+  .pb-a {
+    --bw: calc(var(--ph) * .66); width: var(--bw); aspect-ratio: 480 / 290;
+    right: calc(100vw - var(--cx) + var(--ph) * .06); bottom: calc(100vh - var(--cy) + var(--ph) * .093);
+    transform-origin: 100% 100%; transform: scale(.4); transition-delay: .3s;
   }
-  .bubble-text button b { font-weight: 700; }
-  .bubble-text button:hover, .bubble-text button:focus-visible { background: rgba(240,100,210,.22); outline: none; }
+  .pb-b {
+    --bw: calc(var(--ph) * .64); width: var(--bw); aspect-ratio: 450 / 330;
+    left: calc(var(--cx) + var(--ph) * .11); top: calc(var(--cy) - var(--ph) * .04);
+    transform-origin: 0 100%; transform: scale(.4); transition-delay: .42s;
+  }
+  .pb-text { position: absolute; left: 7%; right: 7%; top: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .pb-a .pb-text { height: 75.9%; font-size: calc(var(--bw) * .076); line-height: 1.12; color: #4a4a4a; }
+  .pb-b .pb-text { height: 78.8%; font-size: calc(var(--bw) * .045); line-height: 1.38; }
+  .pb-text button { font: inherit; color: inherit; background: none; border: 0; padding: 0 .4em; cursor: pointer; border-radius: 10px; }
+  .pb-text button b { font-weight: 700; }
+  .pb-text button:hover, .pb-text button:focus-visible { background: rgba(240,100,210,.2); outline: none; }
 
   @media (max-aspect-ratio: 1/1) {
-    :root { --ph: min(74vh, 150vw); --pr: 19vw; }
-    .phone-open { bottom: -4vh; }
-    .phone-bubble { --bw: 94vw; right: 3vw; bottom: auto; top: 2vh; }
-    .bubble-text { font-size: calc(var(--bw) * .046); }
+    :root { --ph: min(60vh, 140vw); --cx: 57vw; --cy: 69vh; }
+    .pb-a { --bw: 78vw; right: auto; bottom: auto; left: 4vw; top: 3vh; }
+    .pb-b { --bw: 82vw; left: 12vw; top: calc(3vh + 78vw * .604 + 1vh); }
+    .pb-a .pb-text { font-size: calc(var(--bw) * .08); }
+    .pb-b .pb-text { font-size: calc(var(--bw) * .044); }
   }
   /* surprise confetti */
   .confetti { position: fixed; top: -40px; z-index: 600; pointer-events: none; border-radius: 50%; animation: fall linear forwards; }
   @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: .9; } }
-  @media (prefers-reduced-motion: reduce) { .phone-closed, .phone-open, .phone-bubble { transition: opacity .2s ease !important; } .phone-closed:hover { animation: none; } .confetti { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .phone-closed, .phone-open, .pbubble, .phone-veil { transition: opacity .2s ease !important; } .phone-closed:hover { animation: none; } .confetti { display: none; } }
 
   /* surprise */
   .surprise { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: rgba(40,30,15,.38);
@@ -592,28 +606,32 @@
   <img src="assets/phone/closed.png" alt="">
 </button>
 <div class="phone-open" id="phoneOpen" role="dialog" aria-label="Contact phone">
-  <img src="assets/phone/open.png" alt="">
-      <button class="key" type="button" data-key="1" style="--x:15.09;--y:58.53;--w:18.64;--h:4.72" aria-label="1: email"></button>
-      <button class="key" type="button" data-key="2" style="--x:39.35;--y:58.53;--w:18.64;--h:4.72" aria-label="2: Behance"></button>
-      <button class="key" type="button" data-key="3" style="--x:62.28;--y:58.53;--w:18.64;--h:4.72" aria-label="3: download CV"></button>
-      <button class="key" type="button" data-key="4" style="--x:15.09;--y:65.56;--w:18.64;--h:4.72" aria-label="4: LinkedIn"></button>
-      <button class="key" type="button" data-key="5" style="--x:39.35;--y:65.56;--w:18.64;--h:4.72" aria-label="5: Instagram"></button>
-      <button class="key nope" type="button" data-key="6" style="--x:62.28;--y:65.56;--w:18.64;--h:4.72" aria-label="6"></button>
-      <button class="key nope" type="button" data-key="7" style="--x:15.09;--y:72.58;--w:18.64;--h:4.72" aria-label="7"></button>
-      <button class="key nope" type="button" data-key="8" style="--x:39.35;--y:72.58;--w:18.64;--h:4.72" aria-label="8"></button>
-      <button class="key nope" type="button" data-key="9" style="--x:62.28;--y:72.58;--w:18.64;--h:4.72" aria-label="9"></button>
-      <button class="key" type="button" data-key="*" style="--x:15.09;--y:79.65;--w:18.64;--h:4.72" aria-label="*: surprise"></button>
-      <button class="key nope" type="button" data-key="0" style="--x:39.35;--y:79.65;--w:18.64;--h:4.72" aria-label="0"></button>
-      <button class="key nope" type="button" data-key="#" style="--x:62.28;--y:79.65;--w:18.64;--h:4.72" aria-label="#"></button>
-      <button class="key" type="button" data-key="end" style="--x:62.28;--y:52.49;--w:18.79;--h:4.72" aria-label="Hang up (close)"></button>
-</div>
-<div class="phone-bubble" id="phoneBubble">
-  <svg viewBox="0 0 890 680" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M150 3 H740 A147 147 0 0 1 887 150 V372 A147 147 0 0 1 760 518 C 790 560 830 610 880 650 C 800 660 700 640 640 570 C 610 540 580 522 560 520 H150 A147 147 0 0 1 3 372 V150 A147 147 0 0 1 150 3 Z"
-          fill="#f2f2f2" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+  <svg viewBox="0 0 676 1951" focusable="false">
+    <image href="assets/phone/body-v2.png" x="0" y="0" width="676" height="1951"/>
+    <image href="assets/phone/keys/key-green.png" x="100.9" y="1022.5" width="132.1" height="104.3"/>
+    <g class="key" data-key="1" role="button" tabindex="0" aria-label="1: email"><image href="assets/phone/keys/key-1.png" x="97.8" y="1138.2" width="131.4" height="108.2"/><rect class="hit" x="99" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="2" role="button" tabindex="0" aria-label="2: Behance"><image href="assets/phone/keys/key-2.png" x="261.9" y="1140.5" width="131.3" height="105.7"/><rect class="hit" x="263" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="3" role="button" tabindex="0" aria-label="3: download CV"><image href="assets/phone/keys/key-3.png" x="416.9" y="1139.6" width="131.3" height="106.6"/><rect class="hit" x="418" y="1135" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="4" role="button" tabindex="0" aria-label="4: LinkedIn"><image href="assets/phone/keys/key-4.png" x="97.9" y="1278.5" width="131.3" height="105.7"/><rect class="hit" x="99" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="5" role="button" tabindex="0" aria-label="5: Instagram"><image href="assets/phone/keys/key-5.png" x="261.8" y="1278.5" width="131.5" height="105.8"/><rect class="hit" x="263" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="6" role="button" tabindex="0" aria-label="6"><image href="assets/phone/keys/key-6.png" x="416.8" y="1278.5" width="131.4" height="105.8"/><rect class="hit" x="418" y="1273" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="7" role="button" tabindex="0" aria-label="7"><image href="assets/phone/keys/key-7.png" x="97.8" y="1415.5" width="131.4" height="105.8"/><rect class="hit" x="99" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="8" role="button" tabindex="0" aria-label="8"><image href="assets/phone/keys/key-8.png" x="261.9" y="1415.5" width="131.3" height="105.7"/><rect class="hit" x="263" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="9" role="button" tabindex="0" aria-label="9"><image href="assets/phone/keys/key-9.png" x="416.9" y="1415.5" width="131.3" height="105.7"/><rect class="hit" x="418" y="1410" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="*" role="button" tabindex="0" aria-label="*: surprise"><image href="assets/phone/keys/key-star.png" x="97.8" y="1554.5" width="131.4" height="105.3"/><rect class="hit" x="99" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="0" role="button" tabindex="0" aria-label="0"><image href="assets/phone/keys/key-0.png" x="261.9" y="1554.5" width="131.3" height="105.3"/><rect class="hit" x="263" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key nope" data-key="#" role="button" tabindex="0" aria-label="#"><image href="assets/phone/keys/key-hash.png" x="416.9" y="1554.5" width="131.3" height="105.3"/><rect class="hit" x="418" y="1549" width="136" height="102" rx="14"/></g>
+    <g class="key" data-key="end" role="button" tabindex="0" aria-label="Hang up (close)"><image href="assets/phone/keys/key-red.png" x="416.5" y="1022.5" width="132.0" height="106.7"/><rect class="hit" x="418" y="1017" width="136" height="102" rx="14"/></g>
   </svg>
-  <div class="bubble-text">
-    <div class="hello">Thank you for contacting me:</div>
+</div>
+<div class="phone-veil" id="phoneVeil" aria-hidden="true"></div>
+<div class="pbubble pb-a" id="pbA">
+  <svg viewBox="0 0 480 290" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="480" height="220" rx="76"/><polygon points="372,200 470,284 436,200"/></svg>
+  <div class="pb-text"><span>Thank you for<br>contacting me</span></div>
+</div>
+<div class="pbubble pb-b" id="pbB">
+  <svg viewBox="0 0 450 330" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="450" height="260" rx="76"/><polygon points="96,240 26,324 186,246"/></svg>
+  <div class="pb-text">
     <button type="button" data-key="1">Press <b>1</b> for email</button>
     <button type="button" data-key="2">Press <b>2</b> for Behance</button>
     <button type="button" data-key="3">Press <b>3</b> to download my CV / Portfolio</button>
@@ -1655,7 +1673,6 @@
 
   const phoneBtn = document.getElementById('phoneBtn');
   const phoneOpen = document.getElementById('phoneOpen');
-  const bubble = document.getElementById('phoneBubble');
 
   function setPhone(on) {
     document.body.classList.toggle('phone-on', on);
@@ -1696,8 +1713,10 @@
       default: break;           // keys with no option just wiggle
     }
   }
-  document.querySelectorAll('.phone-open .key, .phone-bubble [data-key]').forEach(el =>
-    el.addEventListener('click', e => { e.stopPropagation(); press(el.dataset.key); }));
+  document.querySelectorAll('.phone-open .key, .pbubble [data-key]').forEach(el => {
+    el.addEventListener('click', e => { e.stopPropagation(); press(el.dataset.key); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); press(el.dataset.key); } });
+  });
 
   document.addEventListener('keydown', e => {
     if (!document.body.classList.contains('phone-on')) return;
@@ -1706,7 +1725,7 @@
   });
   document.addEventListener('pointerdown', e => {
     if (!document.body.classList.contains('phone-on')) return;
-    if (e.target.closest('#phoneOpen, #phoneBubble, #phoneBtn, #surprise')) return;
+    if (e.target.closest('#phoneOpen, .pbubble, #phoneBtn, #surprise')) return;
     document.body.classList.remove('phone-on'); phoneBtn.setAttribute('aria-expanded', 'false');
   });
 })();
