@@ -101,9 +101,9 @@
   }
   .id.dragging { cursor: grabbing; }
   .id > img, .id-flipwrap, .id-flip { display: block; }
-  .id-strap { width: 100%; height: auto; pointer-events: none; user-select: none; }
+  .id-strap { width: 100%; height: auto; pointer-events: none; user-select: none; position: relative; z-index: 2; }
   /* only the lower part (hook + card) turns over; the strap stays put */
-  .id-flipwrap { perspective: calc(var(--u) * 2600); }
+  .id-flipwrap { perspective: calc(var(--u) * 2600); position: relative; z-index: 1; margin-top: -8.974%; }   /* tucks up under the end of the strap, through the ring */
   .id-flip { position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
              transform-style: preserve-3d; transform-origin: 48.9% 50%;
              transition: transform .95s cubic-bezier(.3,.85,.25,1.05); }
@@ -119,22 +119,22 @@
   /* ---------- CV carousel ---------- */
   .cv {
     --c: calc(100vw / 1624);
-    --pw: 568; --ph: 738; --stage-h: 1002; --pad: 52; --fs: 14;
+    --pw: 568; --ph: 738; --stage-h: 1142; --pad: 52; --fs: 14;
     position: relative; width: 100vw; overflow: hidden;
-    height: calc(var(--c) * 1150);
+    height: calc(var(--c) * 1290);
   }
   @media (max-aspect-ratio: 1/1) {
-    .cv { --c: calc(100vw / 1000); --pw: 860; --ph: 1480; --stage-h: 1700; --pad: 64; --fs: 33;
-          height: calc(var(--c) * 1860); }
+    .cv { --c: calc(100vw / 1000); --pw: 860; --ph: 1480; --stage-h: 1800; --pad: 64; --fs: 33;
+          height: calc(var(--c) * 1960); }
   }
-  .cv-title { position: absolute; z-index: 5; left: 50%; top: calc(var(--c) * 4); transform: translateX(-50%); margin: 0; width: calc(var(--c) * 330); pointer-events: none; }
-  @media (max-aspect-ratio: 1/1) { .cv-title { width: calc(var(--c) * 250); top: calc(var(--c) * 2); } }
+  .cv-title { position: absolute; z-index: 5; left: 50%; top: calc(var(--c) * 56); transform: translateX(-50%); margin: 0; width: calc(var(--c) * 330); pointer-events: none; }
+  @media (max-aspect-ratio: 1/1) { .cv-title { width: calc(var(--c) * 250); top: calc(var(--c) * 36); } }
   .cv-stage { position: absolute; inset: 0 0 auto 0; height: calc(var(--c) * var(--stage-h)); touch-action: pan-y; }
   .cv-folder {
-    position: absolute; left: calc(var(--c) * 130); top: calc(var(--c) * -5); width: calc(var(--c) * 1390);
+    position: absolute; left: calc(var(--c) * 130); top: calc(var(--c) * 125); width: calc(var(--c) * 1390);
     max-width: none; pointer-events: none; user-select: none;
   }
-  @media (max-aspect-ratio: 1/1) { .cv-folder { left: calc(var(--c) * -40); top: calc(var(--c) * 60); width: calc(var(--c) * 1080); } }
+  @media (max-aspect-ratio: 1/1) { .cv-folder { left: calc(var(--c) * -40); top: calc(var(--c) * 155); width: calc(var(--c) * 1080); } }
 
   .cv-page {
     position: absolute; left: 0; top: 0;
@@ -165,7 +165,7 @@
 
   .cv-dots {
     position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(var(--c) * 1040);
+    top: calc(var(--c) * 1180);
     display: flex; gap: calc(var(--c) * 34); align-items: center; justify-content: center;
     padding: calc(var(--c) * 12) calc(var(--c) * 30);
     border: calc(var(--c) * 2) solid #6b6b6b; border-radius: 999px;
@@ -189,7 +189,7 @@
   .cv-dot[aria-current="true"] { background: #6b6b6b; }
   .cv-dot:focus-visible { outline: calc(var(--c) * 4) solid #c8102e; outline-offset: calc(var(--c) * 5); }
   @media (max-aspect-ratio: 1/1) {
-    .cv-dots { top: calc(var(--c) * 1740); gap: calc(var(--c) * 26); padding: calc(var(--c) * 16) calc(var(--c) * 26); }
+    .cv-dots { top: calc(var(--c) * 1840); gap: calc(var(--c) * 26); padding: calc(var(--c) * 16) calc(var(--c) * 26); }
     .cv-arrow { width: calc(var(--c) * 56); height: calc(var(--c) * 56); font-size: calc(var(--c) * 50); }
     .cv-dot { width: calc(var(--c) * 30); height: calc(var(--c) * 30); }
   }
@@ -772,12 +772,12 @@
   // to either side and the list wraps around, so it rotates forever.
   // slot by distance d from centre = [x, y, rotation(deg), scale, z-index, opacity]
   const WIDE = {
-    cx: 528, cy: 170,
+    cx: 528, cy: 300,
     slots: { 0: [0, 0, 0, 1, 6, 1], 1: [470, 20, 3, .9, 5, 1], '-1': [-470, 20, -3, .9, 5, 1],
              2: [800, 50, 5, .8, 4, 1], '-2': [-800, 50, -5, .8, 4, 1], 3: [0, 20, 0, .7, 0, 0] }
   };
   const NARROW = {
-    cx: 70, cy: 120,
+    cx: 70, cy: 215,
     slots: { 0: [0, 0, 0, 1, 6, 1], 1: [800, 40, 3, .94, 5, 1], '-1': [-800, 40, -3, .94, 5, 1],
              2: [1500, 70, 5, .88, 4, 1], '-2': [-1500, 70, -5, .88, 4, 1], 3: [0, 30, 0, .8, 0, 0] }
   };
@@ -1700,7 +1700,7 @@
     behance:   'https://www.behance.net/marianar_tirado',
     cv:        'assets/Mariana-Ramirez-Portfolio.pdf',      // put your PDF here
     linkedin:  'https://www.linkedin.com/in/marianartirado',
-    instagram: 'https://www.instagram.com/mr.ilustrations'
+    instagram: 'https://www.instagram.com/your-username'
   };
 
   const phoneBtn = document.getElementById('phoneBtn');
